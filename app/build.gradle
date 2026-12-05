@@ -9,17 +9,25 @@ android {
 
     defaultConfig {
         applicationId 'com.gosky.fpv'
-        minSdk 23
-        targetSdk 28
+        minSdk 24          // ← ALTERADO: Chaquopy 16 exige mínimo 24
+        targetSdk 34       // ← ALTERADO: 28 é muito antigo; 34 é o padrão atual
         versionCode 1
         versionName '1.0'
 
         ndk {
-            abiFilters 'arm64-v8a'
+            abiFilters 'arm64-v8a'   // ← mantido: apenas ARM64 (celulares modernos)
         }
 
         python {
-            version '3.11'
+            version '3.11'           // ← mantido: Chaquopy 16.1 suporta 3.11
+        }
+    }
+
+    // Necessário para o Chaquopy encontrar o Python durante a compilação
+    // no GitHub Actions. O workflow definirá a variável de ambiente.
+    if (System.getenv("CHAQUOPY_BUILD_PYTHON") != null) {
+        python {
+            buildPython System.getenv("CHAQUOPY_BUILD_PYTHON")
         }
     }
 }
