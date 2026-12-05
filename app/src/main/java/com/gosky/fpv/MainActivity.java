@@ -1,4 +1,3 @@
-
 package com.gosky.fpv;
 
 import android.app.Activity;
@@ -26,12 +25,13 @@ public class MainActivity extends Activity {
             Python.start(new AndroidPlatform(this));
         }
 
+        // Executa o servidor Python em uma thread separada
         Thread pythonThread = new Thread(() -> {
             Python.getInstance().getModule("main");
         });
-
         pythonThread.start();
 
+        // Aguarda 3 segundos e carrega a interface local
         webView.postDelayed(() ->
             webView.loadUrl("http://127.0.0.1:8080"),
             3000
