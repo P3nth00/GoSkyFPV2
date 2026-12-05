@@ -1,0 +1,49 @@
+name: Build GoSky FPV APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Definir variável de ambiente para o Chaquopy
+        run: echo "CHAQUOPY_BUILD_PYTHON=$(which python3.11)" >> $GITHUB_ENV
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Gerar Gradle Wrapper (gradlew)
+        run: gradle wrapper
+
+      - name: Dar permissão de execução ao Gradle Wrapper
+        run: chmod +x ./gradlew
+
+      - name: Compilar APK (debug)
+        run: ./gradlew assembleDebug
+
+      - name: Upload do APK como artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoSky-FPV-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
